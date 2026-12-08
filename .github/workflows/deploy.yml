@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+
+# Template users: this deploys to YOUR GitHub Pages project site.
+# If your user site already uses a custom domain, project sites of the same
+# account cannot bind that domain — either host at username.github.io/<repo>
+# (keep `base` set) or give this repo its own subdomain.
+#
+# The live demo for this template is built inside the author's main site
+# workflow instead, so this workflow deploys when a pull request is approved
+# for `master` (and remains available for manual runs).
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repository using git
+        uses: actions/checkout@v7
+
+      - name: Install, build, and upload your site
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
